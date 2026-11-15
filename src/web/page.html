@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор документов</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #fff; --ink: #1c2230; --muted: #687085; --line: #e1e4ea;
+    --accent: #2b5fd9; --accent-soft: #eaf0fd; --ok: #1d8a4e; --ok-soft: #e7f6ed; --warn: #b26a00; --warn-soft: #fff4e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 17px; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font: inherit; color: var(--muted); cursor: pointer; }
+  .tab.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .badge { margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); }
+  .badge.off { background: var(--warn-soft); color: var(--warn); }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .card .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  textarea, input, select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  textarea { min-height: 150px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  button.btn { font: inherit; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .55; cursor: progress; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .fields .wide { grid-column: 1 / -1; }
+  .issues { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+  .issues li { padding: 7px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
+  .issues li.ok { background: var(--ok-soft); color: var(--ok); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .checks { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+  .checks label { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 14px; color: var(--ink); }
+  .checks input { width: auto; }
+  .total { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop.has { border-style: solid; border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+  .people { display: grid; gap: 6px; margin-top: 6px; }
+  .people label, .dates label { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); font-size: 14px; }
+  .people input, .dates input { width: auto; margin-top: 3px; }
+  .forms { color: var(--muted); font-size: 12px; }
+  .dates { display: grid; gap: 6px; margin-top: 6px; }
+  table.res { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  table.res td, table.res th { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.res th { color: var(--muted); font-weight: 500; }
+  .hidden { display: none; }
+  .err { color: #b42318; font-size: 13px; margin-top: 8px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .fields { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>📄 Генератор документов</h1>
+  <div class="tabs">
+    <button class="tab on" data-tab="docs">Договор · Акт · Счёт</button>
+    <button class="tab" data-tab="tpl">Шаблон × список ФИО</button>
+  </div>
+  <span class="badge" id="aiBadge">…</span>
+</header>
+<main>
+  <section id="docs">
+    <div class="grid">
+      <div class="card">
+        <h2>1. Реквизиты заказчика</h2>
+        <p class="sub">Вставьте карточку компании, подпись из письма или ИНН — ИИ разберёт, контрольные суммы проверят.</p>
+        <textarea id="cardText" placeholder="ООО «…», ИНН …, р/с …"></textarea>
+        <div class="actions">
+          <button class="btn primary" id="parseBtn">Разобрать</button>
+          <button class="btn" id="sampleCardBtn">Пример карточки</button>
+          <span class="note" id="parseNote"></span>
+        </div>
+        <div class="fields" id="fields"></div>
+        <ul class="issues" id="issues"></ul>
+      </div>
+      <div class="card">
+        <h2>2. Сделка</h2>
+        <p class="sub">Исполнитель — <span id="sellerName"></span> (config/company.yaml).</p>
+        <div class="row">
+          <div><label>Номер</label><input id="dNumber" value="47"></div>
+          <div><label>Дата</label><input id="dDate" type="date"></div>
+          <div><label>Город</label><input id="dCity"></div>
+        </div>
+        <label>Услуга</label>
+        <input id="dService" value="Разработка и запуск чат-бота поддержки клиентов">
+        <div class="row">
+          <div><label>Кол-во</label><input id="dQty" type="number" value="1" min="1"></div>
+          <div><label>Ед.</label><input id="dUnit" value="усл."></div>
+          <div><label>Цена, ₽</label><input id="dPrice" type="number" value="85000" min="0" step="0.01"></div>
+        </div>
+        <div class="row">
+          <div><label>НДС</label><select id="dVat"><option value="0">Без НДС (УСН)</option><option value="5">5%</option><option value="7">7%</option><option value="22">22%</option></select></div>
+          <div><label>Предоплата, %</label><input id="dPrepay" type="number" min="0" max="100"></div>
+          <div><label>Срок, раб. дней</label><input id="dTerm" type="number" min="1"></div>
+        </div>
+        <div class="total" id="total"></div>
+        <div class="checks">
+          <label><input type="checkbox" value="contract" checked> Договор</label>
+          <label><input type="checkbox" value="invoice" checked> Счёт</label>
+          <label><input type="checkbox" value="act" checked> Акт</label>
+        </div>
+        <div class="actions"><button class="btn primary" id="genBtn">Скачать .docx</button><span class="err" id="genErr"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tpl" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>1. Шаблон Word</h2>
+        <p class="sub">Любой готовый документ: найдём ФИО во всех падежах и даты. Остальной текст и оформление не меняются.</p>
+        <div class="drop" id="drop">Перетащите .docx сюда или нажмите, чтобы выбрать</div>
+        <div class="actions"><button class="btn" id="sampleTplBtn">Пример: приказ о приёме</button></div>
+        <div id="analysis" class="hidden">
+          <label>Чьё ФИО заменять</label>
+          <div class="people" id="people"></div>
+          <label>Какие даты менять</label>
+          <div class="dates" id="dates"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>2. Список</h2>
+        <p class="sub">По одному на строку. Можно со своей датой: «Петрова Анна Сергеевна; 03.11.2026».</p>
+        <textarea id="list">Петрова Анна Сергеевна
+Сидоров Пётр Алексеевич; 03.11.2026
+Кузнецова Мария Игоревна</textarea>
+        <div class="row"><div><label>Новая дата для всех (если в строке не указана)</label><input id="newDate" type="date"></div></div>
+        <div class="actions"><button class="btn primary" id="fillBtn" disabled>Сформировать документы</button><span class="err" id="fillErr"></span></div>
+        <table class="res hidden" id="res"><thead><tr><th>ФИО</th><th>Файл</th><th>Замен</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+<input type="file" id="file" accept=".docx" hidden>
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (path, body) => {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+};
+const download = (name, b64) => {
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes])); a.download = name; a.click();
+};
+const plural = (n, f) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const today = new Date().toISOString().slice(0, 10);
+$('dDate').value = today;
+
+document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
+  $('docs').classList.toggle('hidden', t.dataset.tab !== 'docs');
+  $('tpl').classList.toggle('hidden', t.dataset.tab !== 'tpl');
+});
+
+// ── Documents ──
+const FIELDS = [
+  ['name', 'Название', true], ['inn', 'ИНН'], ['kpp', 'КПП'], ['ogrn', 'ОГРН / ОГРНИП'], ['bik', 'БИК'],
+  ['address', 'Юридический адрес', true], ['bank', 'Банк', true], ['account', 'Расчётный счёт'], ['corrAccount', 'Корр. счёт'],
+  ['signerPosition', 'Должность подписанта'], ['signerName', 'ФИО подписанта'], ['basis', 'Действует на основании'], ['email', 'E-mail'],
+];
+let buyer = {};
+let cfg;
+function renderFields() {
+  $('fields').innerHTML = FIELDS.map(([k, l, wide]) => `<div class="${wide ? 'wide' : ''}"><label>${l}</label><input data-k="${k}" value="${esc(buyer[k])}"></div>`).join('');
+  $('fields').querySelectorAll('input').forEach((i) => i.oninput = () => { buyer[i.dataset.k] = i.value; recheck(); });
+}
+function renderIssues(issues) {
+  $('issues').innerHTML = issues.length ? issues.map((i) => `<li>⚠ ${esc(i.message)}</li>`).join('') : '<li class="ok">✓ Реквизиты полные, ИНН, ОГРН и счета проходят проверку контрольных сумм</li>';
+}
+let recheckTimer;
+function recheck() { clearTimeout(recheckTimer); recheckTimer = setTimeout(async () => renderIssues((await api('/api/check', { requisites: buyer })).issues), 250); }
+
+const money = (n) => n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function deal() {
+  return { number: $('dNumber').value, date: $('dDate').value, city: $('dCity').value, service: $('dService').value, quantity: +$('dQty').value, unit: $('dUnit').value, price: +$('dPrice').value, vatRate: +$('dVat').value, prepaymentPercent: +$('dPrepay').value, termDays: +$('dTerm').value };
+}
+function renderTotal() {
+  const d = deal(); const total = d.quantity * d.price; const vat = d.vatRate ? total * d.vatRate / (100 + d.vatRate) : 0;
+  $('total').textContent = `Итого ${money(total)} ₽ · ${d.vatRate ? `в т. ч. НДС ${d.vatRate}% ${money(vat)} ₽` : 'без НДС'} · предоплата ${money(total * d.prepaymentPercent / 100)} ₽`;
+}
+document.querySelectorAll('#docs .card:nth-child(2) input, #docs select').forEach((i) => i.addEventListener('input', renderTotal));
+
+$('sampleCardBtn').onclick = () => { $('cardText').value = cfg.sampleCard; };
+$('parseBtn').onclick = async () => {
+  const btn = $('parseBtn'); btn.disabled = true; $('parseNote').textContent = cfg.ai ? 'Claude разбирает…' : 'Разбираю…';
+  try {
+    const r = await api('/api/requisites', { text: $('cardText').value });
+    buyer = r.requisites; renderFields(); renderIssues(r.issues);
+    $('parseNote').textContent = (r.source === 'ai' ? '✓ Разобрано ИИ' : '✓ Разобрано по правилам') + (r.note ? ` · ${r.note}` : '');
+  } catch (e) { $('parseNote').textContent = e.message; }
+  btn.disabled = false;
+};
+$('genBtn').onclick = async () => {
+  $('genErr').textContent = ''; const btn = $('genBtn'); btn.disabled = true;
+  try {
+    const kinds = [...document.querySelectorAll('.checks input:checked')].map((i) => i.value);
+    const r = await api('/api/documents', { buyer, deal: deal(), kinds });
+    download(r.name, r.file);
+  } catch (e) { $('genErr').textContent = e.message; }
+  btn.disabled = false;
+};
+
+// ── Template ──
+let tpl = null;
+function setTemplate(name, b64) {
+  tpl = { name, file: b64 };
+  $('drop').textContent = `📄 ${name}`; $('drop').classList.add('has');
+  api('/api/template/analyze', { file: b64 }).then((a) => {
+    $('analysis').classList.remove('hidden');
+    $('people').innerHTML = a.people.length ? a.people.map((p, i) => `<label><input type="radio" name="person" value="${esc(p.fio.last + ' ' + p.fio.first + ' ' + p.fio.middle)}" ${i === 0 ? 'checked' : ''}><span><b>${esc(p.fio.last)} ${esc(p.fio.first)} ${esc(p.fio.middle)}</b> — ${p.count} ${plural(p.count, ['упоминание', 'упоминания', 'упоминаний'])}<br><span class="forms">${p.forms.map(esc).join(' · ')}</span></span></label>`).join('') : '<div class="note">ФИО в документе не найдены.</div>';
+    $('dates').innerHTML = a.dates.length ? a.dates.map((d) => `<label><input type="checkbox" value="${d.iso}" checked><span>${d.examples.map(esc).join(' · ')} <span class="forms">— ${d.count} ${plural(d.count, ['раз', 'раза', 'раз'])}</span></span></label>`).join('') : '<div class="note">Дат не найдено.</div>';
+    $('fillBtn').disabled = !a.people.length;
+  }).catch((e) => { $('fillErr').textContent = e.message; });
+}
+$('drop').onclick = () => $('file').click();
+$('file').onchange = async (e) => { const f = e.target.files[0]; if (f) readFile(f); };
+$('drop').ondragover = (e) => { e.preventDefault(); };
+$('drop').ondrop = (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) readFile(f); };
+function readFile(f) {
+  const r = new FileReader();
+  r.onload = () => setTemplate(f.name, String(r.result).split(',')[1]);
+  r.readAsDataURL(f);
+}
+$('sampleTplBtn').onclick = async () => { const s = await api('/api/sample-template'); setTemplate(s.name, s.file); };
+$('fillBtn').onclick = async () => {
+  $('fillErr').textContent = ''; const btn = $('fillBtn'); btn.disabled = true;
+  try {
+    const person = document.querySelector('input[name=person]:checked')?.value;
+    const dates = [...document.querySelectorAll('#dates input:checked')].map((i) => i.value);
+    const r = await api('/api/template/fill', { file: tpl.file, name: tpl.name, person, dates, date: $('newDate').value || undefined, list: $('list').value });
+    $('res').classList.remove('hidden');
+    $('res').querySelector('tbody').innerHTML = r.results.map((x) => `<tr><td>${esc(x.fio)}</td><td>${esc(x.file)}</td><td>${x.replaced}</td></tr>`).join('');
+    if (r.errors.length) $('fillErr').textContent = 'Пропущены: ' + r.errors.join('; ');
+    download(r.name, r.file);
+  } catch (e) { $('fillErr').textContent = e.message; }
+  btn.disabled = false;
+};
+
+api('/api/config').then((c) => {
+  cfg = c;
+  $('sellerName').textContent = c.seller.name;
+  $('dCity').value = c.defaults.city; $('dVat').value = c.defaults.vatRate; $('dPrepay').value = c.defaults.prepaymentPercent; $('dTerm').value = c.defaults.termDays;
+  $('aiBadge').textContent = c.ai ? '● ИИ подключён (Claude)' : '● ИИ не подключён — работают правила';
+  $('aiBadge').classList.toggle('off', !c.ai);
+  renderFields(); renderTotal();
+});
+</script>
+</body>
+</html>

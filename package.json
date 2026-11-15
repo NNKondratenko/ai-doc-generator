@@ -1,0 +1,31 @@
+{
+  "name": "ai-doc-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contract, act and invoice in .docx from pasted company details (Claude), plus bulk filling of a Word template with names and dates in the right grammatical case.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/web/server.ts",
+    "samples": "node --disable-warning=ExperimentalWarning scripts/samples.ts",
+    "screenshots": "node --disable-warning=ExperimentalWarning scripts/screenshots.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "docx": "^9.15.4",
+    "jszip": "^3.10.2",
+    "petrovich": "^0.2.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^7.0.2"
+  }
+}

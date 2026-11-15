@@ -1,0 +1,23 @@
+# Your own details (the «Исполнитель» / «Поставщик» side). Demo values: fictional, but pass the checksums.
+kind: legal
+name: ООО «Студия Демо»
+inn: "7709001230"
+kpp: "770901001"
+ogrn: "1247700123450"
+address: 105064, г. Москва, ул. Демонстрационная, д. 1, офис 10
+bank: АО «Демобанк», г. Москва
+bik: "044525901"
+account: "40702810700000012345"
+corrAccount: "30101810300000000901"
+signerPosition: Генеральный директор
+signerName: Соколова Анна Викторовна
+basis: Устава
+phone: +7 495 000-00-00
+email: hello@studio-demo.example
+
+# Defaults for new documents
+defaults:
+  city: Москва
+  vatRate: 0          # 0 (УСН, без НДС), 5, 7 or 22
+  prepaymentPercent: 50
+  termDays: 10

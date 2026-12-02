@@ -22,4 +22,4 @@ Public repo: https://github.com/NNKondratenko/ai-doc-generator
   - `toNominative` tries endings and checks them with petrovich. petrovich returns unknown words unchanged, so the found word itself is the last-resort candidate.
   - A male genitive is the same as the accusative. `ACCUSATIVE_BEFORE` (people.ts) decides from the preceding words.
 - `GENDER_PAIRS` holds only words about the person. Never add «обязан»/«принят»: in «Работник обязан» the word agrees with «Работник», not with the person.
-- Demo requisites in `config/company.yaml` and `test/fixtures/card.txt` are fictional but checksum-valid. The «Демо» names make that obvious.
+- Sample requisites in `config/company.yaml` and `test/fixtures/card.txt` are fictional but checksum-valid. Names and addresses are made up.

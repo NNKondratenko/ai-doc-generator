@@ -13,7 +13,7 @@ export async function sampleTemplate(): Promise<Uint8Array> {
     sections: [
       {
         children: [
-          p([t('ООО «Студия Демо»', { bold: true })], AlignmentType.CENTER, 80),
+          p([t('ООО «Студия Пиксель»', { bold: true })], AlignmentType.CENTER, 80),
           p([t('ПРИКАЗ № 15-к', { bold: true })], AlignmentType.CENTER, 80),
           p([t('г. Москва'), t('\t\t\t\t\t\t\t'), t('«01» октября 2026 г.')], AlignmentType.LEFT, 240),
           p([t('О приёме на работу', { bold: true })], AlignmentType.LEFT, 240),

@@ -34,7 +34,7 @@ test('rules parse a typical company card', () => {
   assert.equal(r.account, '40702810000000098765');
   assert.equal(r.corrAccount, '30101810400000000902');
   assert.match(r.address ?? '', /^197342, г\. Санкт-Петербург/);
-  assert.match(r.bank ?? '', /Демо Банк Северо-Запад/);
+  assert.match(r.bank ?? '', /Банк Северо-Запад/);
   assert.equal(r.signerPosition, 'Генеральный директор');
   assert.equal(r.signerName, 'Громов Игорь Львович');
   assert.equal(r.basis, 'Устава');
